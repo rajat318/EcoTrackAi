@@ -231,7 +231,7 @@ export default function Header({
       </div>
 
       {/* Action Indicators (Streak, points, notification bell, profile trigger) */}
-      <div className="flex items-center gap-4 sm:gap-6 ml-4 shrink-0">
+      <nav role="navigation" className="flex items-center gap-4 sm:gap-6 ml-4 shrink-0">
         
         {/* Flame Streak Meter */}
         <div 
@@ -391,9 +391,7 @@ export default function Header({
           )}
         </div>
 
-      </div>
-
-      {/* --- EDIT PROFILE CONFIG MODAL --- */}
+      </nav>
       {editProfileModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-artistic-text/30 backdrop-blur-sm p-4">
           <div className="bg-white border border-artistic-border rounded-[32px] p-6 sm:p-8 w-full max-w-md shadow-2xl space-y-6 relative animate-scale-up text-left">
