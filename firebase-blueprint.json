@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "UserProfile",
+      "description": "User account and profile details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The user's display name" },
+        "email": { "type": "string", "format": "email", "description": "The user's primary email address" },
+        "avatar": { "type": "string", "description": "URL to the user's avatar image" },
+        "bio": { "type": "string", "description": "A short bio for the user" },
+        "ecoLevel": { "type": "integer", "description": "Current EcoTrack rank/level" },
+        "badge": { "type": "string", "description": "Highest active title badge name" }
+      },
+      "required": ["name", "email", "ecoLevel"]
+    },
+    "ecoStats": {
+      "title": "EcoStats",
+      "description": "Aggregated stats for environment impact",
+      "type": "object",
+      "properties": {
+        "points": { "type": "integer", "description": "Total accrued eco points" },
+        "level": { "type": "integer", "description": "Calculated tier level" },
+        "streak": { "type": "integer", "description": "Current days streak of active logs" },
+        "savedEmissions": { "type": "number", "description": "Saved greenhouse gases in kg CO2" },
+        "rank": { "type": "integer", "description": "Leaderboard rank index" },
+        "badges": { "type": "array", "description": "Unlocked badge tags" }
+      },
+      "required": ["points", "level", "streak", "savedEmissions"]
+    },
+    "calculatorInput": {
+      "title": "CalculatorInput",
+      "description": "Direct answers to carbon consumption calculator matrices",
+      "type": "object",
+      "properties": {
+        "carUsage": { "type": "number" },
+        "carFuelType": { "type": "string", "enum": ["gasoline", "diesel", "electric", "hybrid"] },
+        "bikeUsage": { "type": "number" },
+        "publicTransport": { "type": "number" },
+        "flightsShort": { "type": "integer" },
+        "flightsLong": { "type": "integer" },
+        "electricityUsage": { "type": "number" },
+        "acUsage": { "type": "number" },
+        "renewableEnergy": { "type": "boolean" },
+        "waterConsumption": { "type": "number" },
+        "applianceRating": { "type": "string", "enum": ["A+++", "A", "B", "C", "D"] },
+        "dietType": { "type": "string", "enum": ["vegan", "vegetarian", "pescatarian", "omnivore", "meat-heavy"] },
+        "dairyConsumption": { "type": "string", "enum": ["none", "low", "medium", "high"] },
+        "foodWaste": { "type": "string", "enum": ["none", "low", "medium", "high"] },
+        "packagedFood": { "type": "string", "enum": ["never", "rarely", "often", "always"] },
+        "onlineShopping": { "type": "number" },
+        "plasticUsage": { "type": "string", "enum": ["minimal", "moderate", "excessive"] },
+        "clothingPurchases": { "type": "number" },
+        "electronicDevices": { "type": "number" },
+        "recyclingHabits": { "type": "string", "enum": ["always", "sometimes", "never"] },
+        "composting": { "type": "boolean" },
+        "garbageBags": { "type": "number" }
+      }
+    },
+    "emissionBreakdown": {
+      "title": "EmissionBreakdown",
+      "description": "Computed carbon emission share in elements per Year",
+      "type": "object",
+      "properties": {
+        "transportation": { "type": "number" },
+        "homeEnergy": { "type": "number" },
+        "food": { "type": "number" },
+        "lifestyle": { "type": "number" },
+        "waste": { "type": "number" },
+        "total": { "type": "number" }
+      },
+      "required": ["transportation", "homeEnergy", "food", "lifestyle", "waste", "total"]
+    },
+    "dailyTask": {
+      "title": "DailyTask",
+      "description": "Eco commitment tasks that can be ticked off daily",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "rewardPoints": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "type": { "type": "string" }
+      },
+      "required": ["id", "title", "rewardPoints", "completed", "type"]
+    },
+    "ecoChallenge": {
+      "title": "EcoChallenge",
+      "description": "Site-wide active quest for group eco commitments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "participantsCount": { "type": "integer" },
+        "daysRemaining": { "type": "integer" },
+        "joined": { "type": "boolean" },
+        "rewardPoints": { "type": "integer" }
+      },
+      "required": ["id", "title", "description", "participantsCount", "daysRemaining", "rewardPoints"]
+    },
+    "forumPost": {
+      "title": "ForumPost",
+      "description": "Community user suggestion tip or comment thread",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "authorBadge": { "type": "string" },
+        "content": { "type": "string" },
+        "likes": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "likedByUser": { "type": "boolean" }
+      },
+      "required": ["id", "authorName", "content", "likes", "createdAt"]
+    },
+    "quiz": {
+      "title": "Quiz",
+      "description": "Learning course and associated response details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "score": { "type": "integer" }
+      },
+      "required": ["id", "title", "completed"]
+    },
+    "activityLog": {
+      "title": "ActivityLog",
+      "description": "Chronological history of eco activities log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "co2Saved": { "type": "number" },
+        "type": { "type": "string", "enum": ["success", "info", "badge", "quest"] },
+        "createdAt": { "type": "string" },
+        "time": { "type": "string" }
+      },
+      "required": ["id", "text", "type", "createdAt"]
+    },
+    "leaderboardCompetitor": {
+      "title": "LeaderboardCompetitor",
+      "description": "A participant competitor on the public ranking leaderboard",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "avatar": { "type": "string" },
+        "points": { "type": "integer" },
+        "level": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "savedEmissions": { "type": "number" }
+      },
+      "required": ["name", "points", "level"]
+    },
+    "courseProgress": {
+      "title": "CourseProgress",
+      "description": "User progress status inside mini courses",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "completedLessons": { "type": "array" },
+        "quizCompleted": { "type": "boolean" },
+        "score": { "type": "integer" }
+      },
+      "required": ["courseId", "completedLessons", "quizCompleted"]
+    },
+    "articleBookmark": {
+      "title": "ArticleBookmark",
+      "description": "Bookmarks for saving articles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "bookmarkedAt": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "userCertificate": {
+      "title": "UserCertificate",
+      "description": "Sustainability courses academic graduation certificate details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "issuedAt": { "type": "string" },
+        "score": { "type": "integer" }
+      },
+      "required": ["id", "courseId", "courseTitle", "recipientName", "issuedAt", "score"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/userProfile" },
+      "description": "Individual account and profile document"
+    },
+    "users/{userId}/stats/current": {
+      "schema": { "$ref": "#/entities/ecoStats" },
+      "description": "Current points and level metrics"
+    },
+    "users/{userId}/calculator/input": {
+      "schema": { "$ref": "#/entities/calculatorInput" },
+      "description": "Saved choices for the user's carbon footprint"
+    },
+    "users/{userId}/calculator/breakdown": {
+      "schema": { "$ref": "#/entities/emissionBreakdown" },
+      "description": "Precompiled results from evaluating consumption"
+    },
+    "users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/dailyTask" },
+      "description": "Active tasks state with individualized completions"
+    },
+    "users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/quiz" },
+      "description": "User completion of academy certification tests"
+    },
+    "users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/activityLog" },
+      "description": "Historical timeline items of user accomplishments"
+    },
+    "users/{userId}/progress/{courseId}": {
+      "schema": { "$ref": "#/entities/courseProgress" },
+      "description": "Individual course lessons completions and quiz progress"
+    },
+    "users/{userId}/bookmarks/{articleId}": {
+      "schema": { "$ref": "#/entities/articleBookmark" },
+      "description": "Bookmarked articles list"
+    },
+    "users/{userId}/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/userCertificate" },
+      "description": "Academic sustainability certification documents"
+    },
+    "leaderboard/{competitorId}": {
+      "schema": { "$ref": "#/entities/leaderboardCompetitor" },
+      "description": "A competitor entry in the public comparative standings"
+    },
+    "challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/ecoChallenge" },
+      "description": "Global active/suggested site group quests"
+    },
+    "forumPosts/{postId}": {
+      "schema": { "$ref": "#/entities/forumPost" },
+      "description": "Global tip and experience posts from user groups"
+    }
+  }
+}

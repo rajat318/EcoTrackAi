@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom Artistic Flair Brand Colors */
+  --color-artistic-bg: #FDFCF7;
+  --color-artistic-text: #1A1C19;
+  --color-artistic-muted: #44493F;
+  --color-artistic-green: #15803D;
+  --color-artistic-darkgreen: #064E3B;
+  --color-artistic-cardbg: #F1F5EB;
+  --color-artistic-border: #E0E3DA;
+}

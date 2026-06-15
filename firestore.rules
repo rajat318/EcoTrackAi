@@ -1,0 +1,253 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global safety net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global utility functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper: Valid User Profile
+    function isValidProfile(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 100
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 500))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000))
+        && data.ecoLevel is int && data.ecoLevel >= 1
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 100));
+    }
+
+    // Helper: Valid Stats
+    function isValidStats(data) {
+      return data.points is int && data.points >= 0
+        && data.level is int && data.level >= 1
+        && data.streak is int && data.streak >= 0
+        && (data.savedEmissions is float || data.savedEmissions is int) && data.savedEmissions >= 0
+        && (!('rank' in data) || data.rank is int)
+        && (!('badges' in data) || (data.badges is list && data.badges.size() <= 50));
+    }
+
+    // Helper: Valid Calculator Input
+    function isValidCalculatorInput(data) {
+      return (!('carUsage' in data) || (data.carUsage is float || data.carUsage is int))
+        && (!('carFuelType' in data) || data.carFuelType is string)
+        && (!('bikeUsage' in data) || (data.bikeUsage is float || data.bikeUsage is int))
+        && (!('publicTransport' in data) || (data.publicTransport is float || data.publicTransport is int))
+        && (!('flightsShort' in data) || data.flightsShort is int)
+        && (!('flightsLong' in data) || data.flightsLong is int)
+        && (!('electricityUsage' in data) || (data.electricityUsage is float || data.electricityUsage is int))
+        && (!('acUsage' in data) || (data.acUsage is float || data.acUsage is int))
+        && (!('renewableEnergy' in data) || data.renewableEnergy is bool)
+        && (!('waterConsumption' in data) || (data.waterConsumption is float || data.waterConsumption is int))
+        && (!('applianceRating' in data) || data.applianceRating is string)
+        && (!('dietType' in data) || data.dietType is string)
+        && (!('dairyConsumption' in data) || data.dairyConsumption is string)
+        && (!('foodWaste' in data) || data.foodWaste is string)
+        && (!('packagedFood' in data) || data.packagedFood is string)
+        && (!('onlineShopping' in data) || (data.onlineShopping is float || data.onlineShopping is int))
+        && (!('plasticUsage' in data) || data.plasticUsage is string)
+        && (!('clothingPurchases' in data) || (data.clothingPurchases is float || data.clothingPurchases is int))
+        && (!('electronicDevices' in data) || (data.electronicDevices is float || data.electronicDevices is int))
+        && (!('recyclingHabits' in data) || data.recyclingHabits is string)
+        && (!('composting' in data) || data.composting is bool)
+        && (!('garbageBags' in data) || (data.garbageBags is float || data.garbageBags is int));
+    }
+
+    // Helper: Valid Emission Breakdown
+    function isValidEmissionBreakdown(data) {
+      return (data.transportation is float || data.transportation is int)
+        && (data.homeEnergy is float || data.homeEnergy is int)
+        && (data.food is float || data.food is int)
+        && (data.lifestyle is float || data.lifestyle is int)
+        && (data.waste is float || data.waste is int)
+        && (data.total is float || data.total is int);
+    }
+
+    // Helper: Valid Task
+    function isValidTask(data) {
+      return data.id is string && data.title is string && data.title.size() <= 150
+        && data.rewardPoints is int && data.completed is bool && data.type is string;
+    }
+
+    // Helper: Valid Forum Post
+    function isValidPost(data) {
+      return data.id is string
+        && data.authorName is string && data.authorName.size() <= 100
+        && data.authorAvatar is string && data.authorAvatar.size() <= 500
+        && data.authorBadge is string && data.authorBadge.size() <= 100
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 5000
+        && data.likes is int && data.likes >= 0
+        && data.commentsCount is int && data.commentsCount >= 0
+        && data.createdAt is string; // ISO String representation
+    }
+
+    // Helper: Valid Quiz
+    function isValidQuiz(data) {
+      return data.id is string && data.title is string && data.completed is bool
+        && (!('score' in data) || data.score is int);
+    }
+
+    // Helper: Valid Activity Log
+    function isValidActivity(data) {
+      return data.id is string
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+        && data.type is string && (data.type == 'success' || data.type == 'info' || data.type == 'badge' || data.type == 'quest')
+        && data.createdAt is string
+        && (!('co2Saved' in data) || data.co2Saved == null || data.co2Saved is float || data.co2Saved is int)
+        && (!('time' in data) || data.time is string);
+    }
+
+    // Helper: Valid Leaderboard Competitor
+    function isValidCompetitor(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.points is int && data.points >= 0
+        && data.level is int && data.level >= 1
+        && (!('avatar' in data) || data.avatar is string)
+        && (!('streak' in data) || data.streak is int)
+        && (!('savedEmissions' in data) || data.savedEmissions is float || data.savedEmissions is int);
+    }
+
+    // Helper: Valid Course Progress
+    function isValidCourseProgress(data) {
+      return data.courseId is string && data.courseId.size() <= 128
+        && data.completedLessons is list
+        && data.quizCompleted is bool
+        && (!('score' in data) || data.score is int);
+    }
+
+    // Helper: Valid Article Bookmark
+    function isValidArticleBookmark(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && (!('bookmarkedAt' in data) || data.bookmarkedAt is string);
+    }
+
+    // Helper: Valid Certificate
+    function isValidCertificate(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.courseId is string && data.courseId.size() <= 128
+        && data.courseTitle is string && data.courseTitle.size() <= 200
+        && data.recipientName is string && data.recipientName.size() <= 200
+        && data.issuedAt is string && data.issuedAt.size() <= 128
+        && data.score is int && data.score >= 0 && data.score <= 100;
+    }
+
+    // Connection testing documents
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // Rules for split entities
+    match /users/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow list: if false; // Users cannot query other user catalogs directly
+      allow create: if isOwner(userId) && isValidProfile(incoming());
+      allow update: if isOwner(userId) && isValidProfile(incoming());
+      allow delete: if false; // Keep persistent logs always
+
+      // Stats document nested
+      match /stats/current {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStats(incoming());
+      }
+
+      // Carbon calculator questions nested
+      match /calculator/input {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidCalculatorInput(incoming());
+      }
+
+      // Precalculated emission splits nested
+      match /calculator/breakdown {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidEmissionBreakdown(incoming());
+      }
+
+      // User specialized tasks
+      match /tasks/{taskId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      // Individual certifications
+      match /quizzes/{quizId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(quizId) && isValidQuiz(incoming());
+      }
+
+      // Timeline items activities
+      match /activities/{activityId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(activityId) && isValidActivity(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      // Course progress tracking nested
+      match /progress/{courseId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(courseId) && isValidCourseProgress(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      // Saved bookmarks nested
+      match /bookmarks/{articleId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(articleId) && isValidArticleBookmark(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      // Academic certificates nested
+      match /certificates/{certId} {
+        allow read: if isSignedIn() && isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(certId) && isValidCertificate(incoming());
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Public comparative leaderboard rankings
+    match /leaderboard/{competitorId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isOwner(competitorId) && isValidId(competitorId) && isValidCompetitor(incoming());
+      allow delete: if false;
+    }
+
+    // Global Challenges Quests
+    match /challenges/{challengeId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidId(challengeId); // Standard user can write/create/join
+    }
+
+    // Global Community Posts Forum
+    match /forumPosts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(postId) && isValidPost(incoming());
+      allow update: if isSignedIn() && isValidId(postId) && (
+        // Allow a user to like a post
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes']) && incoming().likes == existing().likes + 1
+      );
+      allow delete: if false; // Retain all feedback contributions
+    }
+  }
+}

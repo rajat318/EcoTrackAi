@@ -1,0 +1,6 @@
+{
+  "name": "EcoTrack AI",
+  "description": "A modern, interactive, AI-powered carbon footprint awareness platform with personalized insights, gamification, and EcoBot AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
