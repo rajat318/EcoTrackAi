@@ -89,18 +89,20 @@ vi.mock('firebase/firestore', () => {
       ],
     })),
     onSnapshot: vi.fn((q, cb) => {
-      // Immediately invoke callback with mock documents
-      cb({
-        docs: [
-          {
+      const mockDocs = [
+        {
+          id: 'snap-doc-id',
+          data: () => ({
             id: 'snap-doc-id',
-            data: () => ({
-              id: 'snap-doc-id',
-              title: 'Eco Quiz Refactor',
-              completed: false,
-            }),
-          }
-        ],
+            title: 'Eco Quiz Refactor',
+            completed: false,
+          }),
+        }
+      ];
+      // Immediately invoke callback with mock documents matching firestore query snapshot api
+      cb({
+        docs: mockDocs,
+        forEach: (fn: any) => mockDocs.forEach(fn),
       });
       return vi.fn(); // unsubscribe
     }),

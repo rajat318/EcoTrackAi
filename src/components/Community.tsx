@@ -86,38 +86,50 @@ export default function Community({ posts, onAddPost, onLikePost }: CommunityPro
 
         {/* Action forum posts feed */}
         <div className="space-y-4">
-          {posts.map((post) => (
-            <div key={post.id} className="bg-white p-6 rounded-[32px] border border-artistic-border shadow-sm space-y-4">
-              <div className="flex justify-between items-start">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full border border-artistic-border overflow-hidden shrink-0">
-                    <img src={post.authorAvatar} alt="Profile" className="w-full h-full object-cover" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-extrabold text-artistic-text">{post.authorName}</h4>
-                    <span className="inline-block text-[8px] bg-artistic-cardbg text-artistic-green border border-artistic-border px-2 py-0.5 rounded font-black uppercase tracking-wider">{post.authorBadge}</span>
-                  </div>
-                </div>
-                <span className="text-[10px] text-artistic-muted font-bold">{new Date(post.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+          {posts.length === 0 ? (
+            <div className="bg-white p-8 rounded-[32px] border border-artistic-border shadow-sm text-center space-y-3">
+              <div className="inline-flex p-3 bg-emerald-50 text-emerald-600 rounded-full">
+                <Users className="h-6 w-6" />
               </div>
-
-              <p className="text-sm text-artistic-text leading-relaxed font-sans">{post.content}</p>
-
-              <div className="flex gap-5 pt-3 border-t border-artistic-border/40 text-artistic-muted text-xs font-bold">
-                <button
-                  onClick={() => onLikePost(post.id)}
-                  className="flex items-center gap-1.5 hover:text-rose-600 transition-colors cursor-pointer"
-                >
-                  <Heart className={`h-4.5 w-4.5 ${post.likedByUser ? 'fill-rose-500 text-rose-500' : ''}`} />
-                  <span>{post.likes} Likes</span>
-                </button>
-                <div className="flex items-center gap-1.5 text-artistic-muted">
-                  <MessageSquare className="h-4.5 w-4.5" />
-                  <span>{post.commentsCount} Comments</span>
-                </div>
-              </div>
+              <p className="text-xs font-bold text-artistic-darkgreen font-serif">No milestones shared yet.</p>
+              <p className="text-[10px] text-artistic-muted max-w-xs mx-auto font-sans">
+                Be the first to share your sustainability actions and inspire the community!
+              </p>
             </div>
-          ))}
+          ) : (
+            posts.map((post) => (
+              <div key={post.id} className="bg-white p-6 rounded-[32px] border border-artistic-border shadow-sm space-y-4">
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full border border-artistic-border overflow-hidden shrink-0">
+                      <img src={post.authorAvatar} alt="Profile" className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-extrabold text-artistic-text">{post.authorName}</h4>
+                      <span className="inline-block text-[8px] bg-artistic-cardbg text-artistic-green border border-artistic-border px-2 py-0.5 rounded font-black uppercase tracking-wider">{post.authorBadge}</span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-artistic-muted font-bold">{new Date(post.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                </div>
+
+                <p className="text-sm text-artistic-text leading-relaxed font-sans">{post.content}</p>
+
+                <div className="flex gap-5 pt-3 border-t border-artistic-border/40 text-artistic-muted text-xs font-bold">
+                  <button
+                    onClick={() => onLikePost(post.id)}
+                    className="flex items-center gap-1.5 hover:text-rose-600 transition-colors cursor-pointer"
+                  >
+                    <Heart className={`h-4.5 w-4.5 ${post.likedByUser ? 'fill-rose-500 text-rose-500' : ''}`} />
+                    <span>{post.likes} Likes</span>
+                  </button>
+                  <div className="flex items-center gap-1.5 text-artistic-muted">
+                    <MessageSquare className="h-4.5 w-4.5" />
+                    <span>{post.commentsCount} Comments</span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
 
       </div>

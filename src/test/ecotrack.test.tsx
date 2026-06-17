@@ -1,11 +1,24 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { evaluateEmissions } from '../utils/emissions';
-import { CalculatorInput, EmissionBreakdown, UserProfile, EcoStats } from '../types';
+import { CalculatorInput, EmissionBreakdown, UserProfile, EcoStats, ForumPost, DailyTask, Quiz } from '../types';
 import Header from '../components/Header';
 import Calculator from '../components/Calculator';
+import Dashboard from '../components/Dashboard';
+import Settings from '../components/Settings';
+import Community from '../components/Community';
+import LearningHub from '../components/LearningHub';
+import EcoBot from '../components/EcoBot';
+import Gamification from '../components/Gamification';
+import ErrorBoundary from '../components/ErrorBoundary';
+import LoadingState from '../components/LoadingState';
 import * as firebaseMod from '../firebase';
+
+// Mock scrollIntoView globally to avoid Element Layout errors in JSDOM environment
+beforeAll(() => {
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
+});
 
 // Helper mock calculator data
 const mockCalculatorInput: CalculatorInput = {
@@ -59,6 +72,32 @@ const mockEcoStats: EcoStats = {
   rank: 3,
   badges: ['Green Sprout', 'Solar Pioneer', 'Recycle Ace'],
 };
+
+const mockForumPosts: ForumPost[] = [
+  {
+    id: 'p1',
+    authorName: 'Eco-Cycler Rex',
+    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+    authorBadge: 'Bicycle General',
+    content: 'Replaced a 12km commute with my gravel bike today. Kept about 3.4kg CO2 out of the atmosphere.',
+    likes: 12,
+    commentsCount: 3,
+    createdAt: new Date().toISOString()
+  }
+];
+
+const mockDailyTasks: DailyTask[] = [
+  {
+    id: 't_compost',
+    title: 'Compost leftover salad scraps',
+    rewardPoints: 30,
+    completed: false,
+    type: 'waste',
+    difficulty: 'easy',
+    co2Saved: 0.8,
+    description: 'Avoid methane decay inside heavy municipal garbage loads.'
+  }
+];
 
 describe('1. Carbon Emission Calculator logic', () => {
   it('should compute average parameters within realistic carbon limits', () => {
@@ -295,5 +334,171 @@ describe('6. Interactive Flow and Client State Fallbacks', () => {
     fireEvent.click(exportBtn);
 
     expect(mockExport).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('7. Comprehensive Dashboard component checks', () => {
+  it('correctly displays overall totals and active carbon shares', () => {
+    const setTabMock = vi.fn();
+    render(
+      <Dashboard
+        profile={mockUserProfile}
+        stats={mockEcoStats}
+        breakdown={mockEmissionBreakdown}
+        setActiveTab={setTabMock}
+        tasks={mockDailyTasks}
+      />
+    );
+
+    expect(screen.getAllByText(/10\.9/)[0]).toBeInTheDocument();
+    expect(screen.getByText(/Eco Standing/i)).toBeInTheDocument();
+  });
+});
+
+describe('8. Platform Settings and Profile configurations', () => {
+  it('binds name inputs and updates locally when user edits values', () => {
+    const updateProfileMock = vi.fn();
+    const toastMock = vi.fn();
+
+    render(
+      <Settings
+        profile={mockUserProfile}
+        stats={mockEcoStats}
+        onUpdateProfile={updateProfileMock}
+        triggerToast={toastMock}
+      />
+    );
+
+    const nameInput = screen.getByPlaceholderText(/Robin Green/i) as HTMLInputElement;
+    expect(nameInput.value).toBe('Eco Champion');
+    
+    fireEvent.change(nameInput, { target: { value: 'Jane Sustainability' } });
+    expect(nameInput.value).toBe('Jane Sustainability');
+  });
+});
+
+describe('9. Social Circles Forum / Community Feed tests', () => {
+  it('renders prior thread items and triggers callback when submitting posts', () => {
+    const addPostMock = vi.fn();
+    const likePostMock = vi.fn();
+
+    render(
+      <Community
+        posts={mockForumPosts}
+        onAddPost={addPostMock}
+        onLikePost={likePostMock}
+      />
+    );
+
+    // Checks post text content is visible
+    expect(screen.getByText(/Replaced a 12km commute/i)).toBeInTheDocument();
+
+    const inputField = screen.getByPlaceholderText(/What did you do today to offset carbon/i);
+    fireEvent.change(inputField, { target: { value: 'Composted red onions today!' } });
+    
+    const shareBtn = screen.getByText(/Post Tip/i);
+    fireEvent.click(shareBtn);
+
+    expect(addPostMock).toHaveBeenCalledWith('Composted red onions today!');
+  });
+});
+
+describe('10. Learning Hub Course completions and exam triggers', () => {
+  it('shows certificate pathways and allows dynamic reading toggle', () => {
+    render(
+      <LearningHub
+        stats={mockEcoStats}
+        quizzes={[]}
+        onSubmitQuiz={vi.fn()}
+        articles={[]}
+        profile={mockUserProfile}
+      />
+    );
+
+    // Confirm core components and interactive links are visible
+    expect(screen.getByText(/Eco Academy Learning Console/i)).toBeInTheDocument();
+  });
+});
+
+describe('11. Climate AI Advisor EcoBot conversations', () => {
+  it('triggers dialogue boxes and starter suggestions', () => {
+    render(
+      <EcoBot
+        profile={mockUserProfile}
+      />
+    );
+
+    // Starter question suggested prompts are available
+    expect(screen.getByText(/Quick Suggestions/i)).toBeInTheDocument();
+    expect(screen.getByText(/Electricity Saving/i)).toBeInTheDocument();
+  });
+});
+
+describe('12. Climate Gamification and quest tracking cards', () => {
+  it('shows active lists of custom sustainability checks and badges metrics', () => {
+    render(
+      <Gamification
+        stats={mockEcoStats}
+        tasks={mockDailyTasks}
+        onToggleTask={vi.fn()}
+        challenges={[]}
+        onJoinChallenge={vi.fn()}
+        leaderboard={[]}
+        isRegenerating={false}
+        onRegenerateTasks={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Daily Eco Missions/i)).toBeInTheDocument();
+    expect(screen.getByText(/AI Generative Reload/i)).toBeInTheDocument();
+  });
+});
+
+describe('13. Error Boundary UI Fallback checks', () => {
+  it('recovers with warning alert and reload triggers if wrapped component crashes', () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const BuggyComponent = () => {
+      throw new Error('Simulation Engine Meltdown');
+    };
+
+    render(
+      <ErrorBoundary>
+        <BuggyComponent />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText(/Simulation Engine Meltdown/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reload and try again/i })).toBeInTheDocument();
+
+    consoleErrorSpy.mockRestore();
+  });
+});
+
+describe('14. Concentric Loading & Dynamic Progress States', () => {
+  it('displays active metrics calibrating messages and satisfies ARIA attributes', () => {
+    render(<LoadingState message="Measuring Green Grid loads..." />);
+    
+    const progressRef = screen.getByRole('progressbar');
+    expect(progressRef).toBeInTheDocument();
+    expect(progressRef).toHaveAttribute('aria-busy', 'true');
+    expect(progressRef).toHaveAttribute('aria-valuetext', 'Measuring Green Grid loads...');
+    expect(screen.getByText(/Measuring Green Grid loads.../i)).toBeInTheDocument();
+  });
+});
+
+describe('15. Accessible Empty States in Social Feed', () => {
+  it('presents clean suggestions and graphics if forum list has zero threads', () => {
+    render(
+      <Community
+        posts={[]}
+        onAddPost={vi.fn()}
+        onLikePost={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/No milestones shared yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/Be the first to share your sustainability actions/i)).toBeInTheDocument();
   });
 });

@@ -136,7 +136,7 @@ export default function Settings({ profile, stats, onUpdateProfile, triggerToast
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full p-4 bg-artistic-cardbg border border-artistic-border focus:border-artistic-green rounded-2xl text-xs font-semibold focus:outline-none transition-all placeholder-artistic-text/30"
+                  className="w-full p-4 bg-artistic-cardbg border border-artistic-border focus:border-artistic-green rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-artistic-green/30 transition-all placeholder-artistic-text/30"
                   placeholder="e.g. Robin Green"
                   required
                 />
@@ -148,7 +148,7 @@ export default function Settings({ profile, stats, onUpdateProfile, triggerToast
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full p-4 bg-artistic-cardbg border border-artistic-border focus:border-artistic-green rounded-2xl text-xs font-semibold focus:outline-none transition-all placeholder-artistic-text/30 resize-none"
+                  className="w-full p-4 bg-artistic-cardbg border border-artistic-border focus:border-artistic-green rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-artistic-green/30 transition-all placeholder-artistic-text/30 resize-none"
                   placeholder="Describe your primary focus area e.g. Zero-Waste, EV advocate, Solar champion..."
                 />
               </div>

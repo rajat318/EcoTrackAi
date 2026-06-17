@@ -37,7 +37,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   const method = req.method;
   const url = req.url;
   const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
-  console.log(`[SECURITY-MONITOR] [${timestamp}] ${method} request to ${url} from ${ip}`);
+  console.log(`[INFO] [HTTP] [${timestamp}] ${method} request to ${url} from ${ip}`);
   next();
 });
 
